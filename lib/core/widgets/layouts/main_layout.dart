@@ -19,7 +19,7 @@ class MainLayout extends StatelessWidget {
     final location = GoRouterState.of(context).matchedLocation;
     switch (location) {
       case '/':
-        return 'Dashboard';
+        return 'AmbuTrack';
       case '/registro-horario':
         return 'Registro de Horario';
       case '/checklist-ambulancia':
