@@ -68,10 +68,24 @@ dev_dependencies:
   bloc_test: ^10.0.0
   mocktail: ^1.0.4
 
+  # ===== APP ICON GENERATION =====
+  flutter_launcher_icons: ^0.14.1
+
 flutter:
   uses-material-design: true
 
-  # TODO: Agregar assets cuando sea necesario
-  # assets:
-  #   - assets/images/
-  #   - assets/icons/
+  assets:
+    - lib/assets/images/
+
+# ===== FLUTTER LAUNCHER ICONS CONFIGURATION =====
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "lib/assets/images/logo.png"
+  min_sdk_android: 21
+  remove_alpha_ios: true
+  background_color_ios: "#FFFFFF"
+
+  # Android adaptive icon
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "lib/assets/images/logo.png"

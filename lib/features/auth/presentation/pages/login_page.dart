@@ -45,7 +45,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: Colors.white,
       body: SafeArea(
         child: BlocConsumer<AuthBloc, AuthState>(
           listener: (context, state) {
@@ -75,30 +75,20 @@ class _LoginPageState extends State<LoginPage> {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: <Widget>[
-                      // Logo
-                      const Icon(
-                        Icons.local_hospital,
-                        size: 100,
-                        color: Colors.white,
+                      // Logo AmbuTrack
+                      Image.asset(
+                        'lib/assets/images/logonuevo.png',
+                        width: 300,
+                        fit: BoxFit.contain,
                       ),
                       const SizedBox(height: 24),
-
-                      // Título
-                      const Text(
-                        'AmbuTrack Mobile',
-                        style: TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
 
                       const Text(
                         'Personal de Campo',
                         style: TextStyle(
                           fontSize: 16,
-                          color: Colors.white70,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.textSecondaryLight,
                         ),
                       ),
                       const SizedBox(height: 48),
@@ -196,7 +186,7 @@ class _LoginPageState extends State<LoginPage> {
                         'v1.0.0 - DEV',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.white70,
+                          color: AppColors.textSecondaryLight,
                         ),
                       ),
                     ],

@@ -1,0 +1,47 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AmbuTrack Mobile (DEV)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_android_dev.dart",
+      "args": [
+        "--flavor",
+        "dev"
+      ]
+    },
+    {
+      "name": "AmbuTrack Mobile (PROD)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_android.dart",
+      "args": [
+        "--flavor",
+        "prod"
+      ]
+    },
+    {
+      "name": "AmbuTrack Mobile (Profile DEV)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_android_dev.dart",
+      "args": [
+        "--flavor",
+        "dev",
+        "--profile"
+      ]
+    },
+    {
+      "name": "AmbuTrack Mobile (Release PROD)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main_android.dart",
+      "args": [
+        "--flavor",
+        "prod",
+        "--release"
+      ]
+    }
+  ]
+}
