@@ -37,7 +37,7 @@ GoRouter createAppRouter(AuthBloc authBloc) {
         },
       ),
 
-      // Rutas protegidas - Shell con BottomNavigationBar
+      // Rutas protegidas - Shell con layout principal
       ShellRoute(
         builder: (BuildContext context, GoRouterState state, Widget child) {
           return MainLayout(child: child);
