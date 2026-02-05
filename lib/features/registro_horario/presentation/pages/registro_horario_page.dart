@@ -1,51 +1,201 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../bloc/registro_horario_bloc.dart';
+import '../bloc/registro_horario_event.dart';
+import '../bloc/registro_horario_state.dart';
+import '../widgets/boton_fichaje_widget.dart';
+import '../widgets/estado_actual_widget.dart';
+import '../widgets/historial_fichajes_widget.dart';
 
-/// Página de Registro de Horario
+/// Página de Registro Horario
 ///
-/// Permite fichar entrada/salida y pausas
+/// Permite al personal fichar entrada/salida con geolocalización.
 class RegistroHorarioPage extends StatelessWidget {
   const RegistroHorarioPage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => getIt<RegistroHorarioBloc>()
+        ..add(const CargarRegistrosHorario()),
+      child: const _RegistroHorarioView(),
+    );
+  }
+}
+
+class _RegistroHorarioView extends StatelessWidget {
+  const _RegistroHorarioView();
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: const Text('Registro de Horario'),
+        title: const Text('Registro Horario'),
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              const Icon(
-                Icons.schedule,
-                size: 100,
-                color: AppColors.primary,
+      body: SafeArea(
+        child: BlocConsumer<RegistroHorarioBloc, RegistroHorarioState>(
+          listener: (context, state) {
+        // Mostrar SnackBar en caso de success o error
+        if (state is RegistroHorarioSuccess) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.mensaje),
+              backgroundColor: AppColors.success,
+              duration: const Duration(seconds: 2),
+            ),
+          );
+        } else if (state is RegistroHorarioError) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.mensaje),
+              backgroundColor: AppColors.error,
+              duration: const Duration(seconds: 3),
+            ),
+          );
+        }
+      },
+      builder: (context, state) {
+        // Estado inicial (cargando)
+        if (state is RegistroHorarioInitial) {
+          return const Center(
+            child: CircularProgressIndicator(),
+          );
+        }
+
+        // Estado de fichando
+        if (state is RegistroHorarioFichando) {
+          return const Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                CircularProgressIndicator(),
+                SizedBox(height: 16),
+                Text(
+                  'Registrando fichaje...',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        // Estado cargado (normal)
+        if (state is RegistroHorarioLoaded) {
+          return RefreshIndicator(
+            onRefresh: () async {
+              context.read<RegistroHorarioBloc>().add(const RefrescarHistorial());
+            },
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Estado Actual
+                  EstadoActualWidget(
+                    estadoActual: state.estadoActual,
+                    ultimoRegistro: state.ultimoRegistro,
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Botón de Fichaje
+                  BotonFichajeWidget(
+                    estadoActual: state.estadoActual,
+                    onFichar: (lat, lon, precision, observaciones) {
+                      if (state.estadoActual == EstadoFichaje.fuera) {
+                        context.read<RegistroHorarioBloc>().add(
+                              FicharEntrada(
+                                latitud: lat,
+                                longitud: lon,
+                                precisionGps: precision,
+                                observaciones: observaciones,
+                              ),
+                            );
+                      } else {
+                        context.read<RegistroHorarioBloc>().add(
+                              FicharSalida(
+                                latitud: lat,
+                                longitud: lon,
+                                precisionGps: precision,
+                                observaciones: observaciones,
+                              ),
+                            );
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Historial
+                  HistorialFichajesWidget(
+                    historial: state.historial,
+                  ),
+                  const SizedBox(height: 24),
+                ],
               ),
-              const SizedBox(height: 24),
-              const Text(
-                'Registro de Horario',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                'Feature en desarrollo',
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 48),
-              ElevatedButton.icon(
-                onPressed: () {
-                  // TODO: Implementar fichaje
-                },
-                icon: const Icon(Icons.login),
-                label: const Text('Fichar Entrada'),
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        }
+
+        // Estado de error
+        if (state is RegistroHorarioError) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  size: 64,
+                  color: Colors.red[300],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Error',
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey[800],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Text(
+                    state.mensaje,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.grey[600],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                ElevatedButton.icon(
+                  onPressed: () {
+                    context
+                        .read<RegistroHorarioBloc>()
+                        .add(const CargarRegistrosHorario());
+                  },
+                  icon: const Icon(Icons.refresh),
+                  label: const Text('Reintentar'),
+                ),
+              ],
+            ),
+          );
+        }
+
+          // Estado desconocido
+          return const Center(
+            child: Text('Estado desconocido'),
+          );
+        },
+      ),
       ),
     );
   }

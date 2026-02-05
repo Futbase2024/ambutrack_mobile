@@ -32,71 +32,95 @@ GoRouter createAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: '/login',
         name: 'login',
-        builder: (BuildContext context, GoRouterState state) {
-          return const LoginPage();
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: const LoginPage(),
+          );
         },
       ),
 
-      // Rutas protegidas - Shell con layout principal
-      ShellRoute(
-        builder: (BuildContext context, GoRouterState state, Widget child) {
-          return MainLayout(child: child);
+      // Home Android (con MainLayout)
+      GoRoute(
+        path: '/',
+        name: 'home',
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: MainLayout(
+              child: const HomeAndroidPage(),
+              isHomePage: true,
+              currentLocation: '/',
+            ),
+          );
         },
-        routes: <RouteBase>[
-          // Home Android
-          GoRoute(
-            path: '/',
-            name: 'home',
-            builder: (BuildContext context, GoRouterState state) {
-              return const HomeAndroidPage();
-            },
-          ),
+      ),
 
-          // Registro de Horario
-          GoRoute(
-            path: '/registro-horario',
-            name: 'registro-horario',
-            builder: (BuildContext context, GoRouterState state) {
-              return const RegistroHorarioPage();
-            },
-          ),
+      // Registro de Horario (página independiente con su propio AppBar)
+      GoRoute(
+        path: '/registro-horario',
+        name: 'registro-horario',
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: const RegistroHorarioPage(),
+          );
+        },
+      ),
 
-          // Checklist de Ambulancia
-          GoRoute(
-            path: '/checklist-ambulancia',
-            name: 'checklist-ambulancia',
-            builder: (BuildContext context, GoRouterState state) {
-              return const ChecklistAmbulanciaPage();
-            },
-          ),
+      // Checklist de Ambulancia
+      GoRoute(
+        path: '/checklist-ambulancia',
+        name: 'checklist-ambulancia',
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: const ChecklistAmbulanciaPage(),
+          );
+        },
+      ),
 
-          // Partes Diarios
-          GoRoute(
-            path: '/partes-diarios',
-            name: 'partes-diarios',
-            builder: (BuildContext context, GoRouterState state) {
-              return const PartesDiariosPage();
-            },
-          ),
+      // Partes Diarios
+      GoRoute(
+        path: '/partes-diarios',
+        name: 'partes-diarios',
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: const PartesDiariosPage(),
+          );
+        },
+      ),
 
-          // Incidencias
-          GoRoute(
-            path: '/incidencias',
-            name: 'incidencias',
-            builder: (BuildContext context, GoRouterState state) {
-              return const IncidenciasPage();
-            },
-          ),
+      // Incidencias
+      GoRoute(
+        path: '/incidencias',
+        name: 'incidencias',
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: const IncidenciasPage(),
+          );
+        },
+      ),
 
-          // Perfil
-          GoRoute(
-            path: '/perfil',
-            name: 'perfil',
-            builder: (BuildContext context, GoRouterState state) {
-              return const PerfilPage();
-            },
-          ),
-        ],
+      // Perfil
+      GoRoute(
+        path: '/perfil',
+        name: 'perfil',
+        pageBuilder: (BuildContext context, GoRouterState state) {
+          return _buildPageWithTransition(
+            context: context,
+            state: state,
+            child: const PerfilPage(),
+          );
+        },
       ),
     ],
 
@@ -133,6 +157,41 @@ GoRouter createAppRouter(AuthBloc authBloc) {
         ),
       );
     },
+  );
+}
+
+/// Construye una página con transición suave
+CustomTransitionPage<void> _buildPageWithTransition({
+  required BuildContext context,
+  required GoRouterState state,
+  required Widget child,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      // Transición de slide lateral desde la derecha con curva suave
+      const begin = Offset(0.25, 0);
+      const end = Offset.zero;
+
+      final slideTween = Tween(begin: begin, end: end).chain(
+        CurveTween(curve: Curves.easeOutCubic),
+      );
+
+      final fadeTween = Tween<double>(begin: 0.0, end: 1.0).chain(
+        CurveTween(curve: Curves.easeIn),
+      );
+
+      return FadeTransition(
+        opacity: animation.drive(fadeTween),
+        child: SlideTransition(
+          position: animation.drive(slideTween),
+          child: child,
+        ),
+      );
+    },
+    transitionDuration: const Duration(milliseconds: 350),
+    reverseTransitionDuration: const Duration(milliseconds: 300),
   );
 }
 

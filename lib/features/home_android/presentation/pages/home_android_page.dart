@@ -4,21 +4,18 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
-import '../widgets/dashboard_header.dart';
-import '../widgets/quick_action_card.dart';
-import '../widgets/stat_card.dart';
 
 /// Página Home de AmbuTrack Mobile
 ///
-/// Dashboard principal para personal de campo con datos reales del usuario.
+/// Dashboard principal para personal de campo.
 class HomeAndroidPage extends StatelessWidget {
   const HomeAndroidPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
+    return SafeArea(
         child: BlocBuilder<AuthBloc, AuthState>(
           builder: (context, state) {
             // Mostrar loading si está verificando
@@ -28,7 +25,7 @@ class HomeAndroidPage extends StatelessWidget {
               );
             }
 
-            // Si no está autenticado (no debería pasar por protección de rutas)
+            // Si no está autenticado
             if (state is! AuthAuthenticated) {
               return const Center(
                 child: Text('No autenticado'),
@@ -36,126 +33,247 @@ class HomeAndroidPage extends StatelessWidget {
             }
 
             final user = state.user;
+            final personal = state.personal;
 
-            return RefreshIndicator(
-              onRefresh: () async {
-                // TODO: Refrescar datos del dashboard
-                await Future.delayed(const Duration(seconds: 1));
-              },
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: <Widget>[
-                  // Header con datos del usuario
-                  DashboardHeader(user: user),
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Tarjeta del usuario
+                  _buildUserCard(user, personal),
+
                   const SizedBox(height: 24),
 
-                  // Estado del turno
-                  _buildShiftStatus(),
-                  const SizedBox(height: 24),
-
-                  // Estadísticas del día
-                  const Text(
-                    'Resumen del Día',
+                  // Título de sección
+                  Text(
+                    'Funcionalidades',
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
+                      color: Colors.grey[800],
                     ),
                   ),
-                  const SizedBox(height: 12),
-                  _buildStatsGrid(),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
 
-                  // Accesos rápidos
-                  const Text(
-                    'Accesos Rápidos',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildQuickActionsGrid(context),
-                  const SizedBox(height: 24),
+                  // Cuadrícula de botones de funcionalidades
+                  _buildFunctionalityGrid(context),
 
-                  // Servicios recientes
-                  const Text(
-                    'Servicios Recientes',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  _buildRecentServices(),
+                  const SizedBox(height: 24),
                 ],
               ),
             );
           },
         ),
+    );
+  }
+
+  /// Cuadrícula de funcionalidades principales
+  Widget _buildFunctionalityGrid(BuildContext context) {
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 2,
+      crossAxisSpacing: 12,
+      mainAxisSpacing: 12,
+      childAspectRatio: 1.1,
+      children: [
+        _buildFunctionalityCard(
+          context: context,
+          emoji: '⏰',
+          title: 'Registro Horario',
+          onTap: () {
+            context.push('/registro-horario');
+          },
+        ),
+        _buildFunctionalityCard(
+          context: context,
+          emoji: '🚑',
+          title: 'Servicios',
+          onTap: () {
+            // TODO: Navegar a servicios
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Servicios - Próximamente'),
+                duration: Duration(seconds: 2),
+              ),
+            );
+          },
+        ),
+        _buildFunctionalityCard(
+          context: context,
+          emoji: '📄',
+          title: 'Trámites',
+          onTap: () {
+            // TODO: Navegar a trámites
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Trámites - Próximamente'),
+                duration: Duration(seconds: 2),
+              ),
+            );
+          },
+        ),
+        _buildFunctionalityCard(
+          context: context,
+          emoji: '➕',
+          title: 'Más',
+          onTap: () {
+            // TODO: Mostrar más opciones
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Más funciones - Próximamente'),
+                duration: Duration(seconds: 2),
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  /// Tarjeta individual de funcionalidad
+  Widget _buildFunctionalityCard({
+    required BuildContext context,
+    required String emoji,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return Card(
+      elevation: 2,
+      color: Colors.grey[100],
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            children: [
+              // Icono - 80% del espacio
+              Expanded(
+                flex: 80,
+                child: Center(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // El icono ocupará el 70% del espacio disponible (menor para tablets)
+                      final iconSize = constraints.maxHeight * 0.7;
+                      return FittedBox(
+                        fit: BoxFit.contain,
+                        child: Text(
+                          emoji,
+                          style: TextStyle(
+                            fontSize: iconSize,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+
+              // Título - 20% del espacio
+              Expanded(
+                flex: 20,
+                child: Center(
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey[800],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  /// Estado del turno actual
-  Widget _buildShiftStatus() {
+  /// Tarjeta con información del usuario
+  Widget _buildUserCard(user, personal) {
+    // Usar datos de tpersonal si están disponibles, sino usar datos de auth
+    final nombreCompleto = personal?.nombreCompleto ?? user.nombreCompleto ?? 'Usuario';
+    final categoria = personal?.categoria;
+    final dni = personal?.dni;
+
     return Card(
-      elevation: 2,
-      color: AppColors.success.withValues(alpha: 0.1),
+      elevation: 1,
+      color: Colors.grey[100],
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(16),
         child: Row(
-          children: <Widget>[
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.success.withValues(alpha: 0.2),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.access_time,
-                color: AppColors.success,
-                size: 24,
+          children: [
+            // Avatar
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: AppColors.primary.withValues(alpha: 0.1),
+              child: Text(
+                nombreCompleto.isNotEmpty
+                    ? nombreCompleto[0].toUpperCase()
+                    : 'U',
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primary,
+                ),
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 14),
+
+            // Información
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                children: <Widget>[
-                  const Text(
-                    'Turno Mañana',
-                    style: TextStyle(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Nombre completo
+                  Text(
+                    nombreCompleto,
+                    style: const TextStyle(
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.black87,
+                      letterSpacing: -0.2,
                     ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 4),
-                  Text(
-                    '08:00 - 16:00 • 4h 30m restantes',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: Colors.grey[600],
+
+                  // Categoría/DNI
+                  if (categoria != null || dni != null)
+                    Text(
+                      [
+                        if (categoria != null) _getCategoriaDisplay(categoria),
+                        if (dni != null) 'DNI: $dni',
+                      ].join(' • '),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey[600],
+                        fontWeight: FontWeight.w400,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    )
+                  else
+                    Text(
+                      _getRolDisplay(user.rol),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey[600],
+                        fontWeight: FontWeight.w400,
+                      ),
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
                 ],
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 12,
-                vertical: 6,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.success,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Text(
-                'ACTIVO',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
               ),
             ),
           ],
@@ -164,177 +282,35 @@ class HomeAndroidPage extends StatelessWidget {
     );
   }
 
-  /// Grid de estadísticas
-  Widget _buildStatsGrid() {
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.5,
-      children: const <Widget>[
-        StatCard(
-          icon: Icons.local_shipping,
-          label: 'Servicios Realizados',
-          value: '3',
-          color: AppColors.primary,
-        ),
-        StatCard(
-          icon: Icons.schedule,
-          label: 'Horas Trabajadas',
-          value: '3.5',
-          color: AppColors.secondary,
-        ),
-        StatCard(
-          icon: Icons.speed,
-          label: 'Kilómetros',
-          value: '45',
-          color: AppColors.success,
-        ),
-        StatCard(
-          icon: Icons.check_circle,
-          label: 'Checklists Completados',
-          value: '2',
-          color: AppColors.info,
-        ),
-      ],
-    );
+  /// Formatea la categoría del personal para mostrar de forma legible
+  String _getCategoriaDisplay(String? categoria) {
+    if (categoria == null || categoria.isEmpty) {
+      return 'Sin categoría';
+    }
+    return categoria;
   }
 
-  /// Grid de accesos rápidos
-  Widget _buildQuickActionsGrid(BuildContext context) {
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      mainAxisSpacing: 12,
-      crossAxisSpacing: 12,
-      childAspectRatio: 1.1,
-      children: <Widget>[
-        QuickActionCard(
-          icon: Icons.login,
-          title: 'Fichar',
-          description: 'Entrada/Salida',
-          color: AppColors.primary,
-          onTap: () => context.go('/registro-horario'),
-        ),
-        QuickActionCard(
-          icon: Icons.checklist,
-          title: 'Checklist',
-          description: 'Revisión Vehículo',
-          color: AppColors.secondary,
-          onTap: () => context.go('/checklist-ambulancia'),
-        ),
-        QuickActionCard(
-          icon: Icons.warning_amber,
-          title: 'Incidencias',
-          description: 'Reportar Problema',
-          color: AppColors.warning,
-          onTap: () => context.go('/incidencias'),
-        ),
-        QuickActionCard(
-          icon: Icons.assignment,
-          title: 'Partes',
-          description: 'Ver Informes',
-          color: AppColors.info,
-          onTap: () => context.go('/partes-diarios'),
-        ),
-      ],
-    );
-  }
+  /// Formatea el rol del usuario para mostrar de forma legible
+  String _getRolDisplay(String? rol) {
+    if (rol == null || rol.isEmpty) {
+      return 'Sin puesto asignado';
+    }
 
-  /// Lista de servicios recientes
-  Widget _buildRecentServices() {
-    // TODO: Conectar con datos reales de Supabase
-    final servicios = [
-      {
-        'id': 'SRV-001',
-        'tipo': 'Urgencia',
-        'origen': 'Hospital Central',
-        'destino': 'Clínica Norte',
-        'hora': '09:15',
-        'estado': 'completado',
-      },
-      {
-        'id': 'SRV-002',
-        'tipo': 'Traslado',
-        'origen': 'Residencia San José',
-        'destino': 'Hospital General',
-        'hora': '11:30',
-        'estado': 'completado',
-      },
-      {
-        'id': 'SRV-003',
-        'tipo': 'Programado',
-        'origen': 'Centro de Salud',
-        'destino': 'Hospital Central',
-        'hora': '14:00',
-        'estado': 'pendiente',
-      },
-    ];
-
-    return Card(
-      elevation: 2,
-      child: Column(
-        children: servicios.map((servicio) {
-          final isCompleted = servicio['estado'] == 'completado';
-          final statusColor = isCompleted ? AppColors.success : AppColors.warning;
-          final statusText = isCompleted ? 'COMPLETADO' : 'PENDIENTE';
-
-          return ListTile(
-            leading: Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Icon(
-                isCompleted ? Icons.check_circle : Icons.schedule,
-                color: statusColor,
-              ),
-            ),
-            title: Text(
-              '${servicio['id']} - ${servicio['tipo']}',
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                const SizedBox(height: 4),
-                Text('🏥 ${servicio['origen']} → ${servicio['destino']}'),
-                const SizedBox(height: 2),
-                Text(
-                  '🕐 ${servicio['hora']}',
-                  style: TextStyle(color: Colors.grey[600]),
-                ),
-              ],
-            ),
-            trailing: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 4,
-              ),
-              decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                statusText,
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.bold,
-                  color: statusColor,
-                ),
-              ),
-            ),
-            onTap: () {
-              // TODO: Navegar a detalle del servicio
-            },
-          );
-        }).toList(),
-      ),
-    );
+    switch (rol.toLowerCase()) {
+      case 'tecnico':
+      case 'tes':
+        return 'Técnico en Emergencias Sanitarias';
+      case 'conductor':
+        return 'Conductor de Ambulancia';
+      case 'admin':
+      case 'administrador':
+        return 'Administrador';
+      case 'enfermero':
+        return 'Enfermero/a';
+      case 'medico':
+        return 'Médico/a';
+      default:
+        return rol;
+    }
   }
 }

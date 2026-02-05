@@ -11,17 +11,24 @@ import '../../theme/app_colors.dart';
 ///
 /// Proporciona AppBar con Drawer de navegación y logout
 class MainLayout extends StatelessWidget {
-  const MainLayout({required this.child, super.key});
+  const MainLayout({
+    required this.child,
+    required this.isHomePage,
+    required this.currentLocation,
+    super.key,
+  });
 
   final Widget child;
+  final bool isHomePage;
+  final String currentLocation;
 
-  String _getPageTitle(BuildContext context) {
-    final location = GoRouterState.of(context).matchedLocation;
-    switch (location) {
+  String _getPageTitle() {
+    debugPrint('📍 [MainLayout] Obteniendo título para: $currentLocation');
+    switch (currentLocation) {
       case '/':
         return 'AmbuTrack';
       case '/registro-horario':
-        return 'Registro de Horario';
+        return 'Registro Horario';
       case '/checklist-ambulancia':
         return 'Checklist Ambulancia';
       case '/partes-diarios':
@@ -63,9 +70,11 @@ class MainLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    debugPrint('📍 [MainLayout] Build - Ubicación: $currentLocation, isHomePage: $isHomePage');
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(_getPageTitle(context)),
+        title: Text(_getPageTitle()),
         actions: <Widget>[
           // Botón de logout rápido
           IconButton(
@@ -75,7 +84,7 @@ class MainLayout extends StatelessWidget {
           ),
         ],
       ),
-      drawer: _buildDrawer(context),
+      drawer: isHomePage ? _buildDrawer(context) : null,
       body: SafeArea(child: child),
     );
   }
@@ -89,7 +98,6 @@ class MainLayout extends StatelessWidget {
           }
 
           final user = state.user;
-          final location = GoRouterState.of(context).matchedLocation;
 
           return ListView(
             padding: EdgeInsets.zero,
@@ -156,35 +164,35 @@ class MainLayout extends StatelessWidget {
                 icon: Icons.dashboard,
                 title: 'Dashboard',
                 route: '/',
-                isSelected: location == '/',
+                isSelected: currentLocation == '/',
               ),
               _buildDrawerItem(
                 context,
                 icon: Icons.schedule,
-                title: 'Registro de Horario',
+                title: 'Registro Horario',
                 route: '/registro-horario',
-                isSelected: location == '/registro-horario',
+                isSelected: currentLocation == '/registro-horario',
               ),
               _buildDrawerItem(
                 context,
                 icon: Icons.checklist,
                 title: 'Checklist Ambulancia',
                 route: '/checklist-ambulancia',
-                isSelected: location == '/checklist-ambulancia',
+                isSelected: currentLocation == '/checklist-ambulancia',
               ),
               _buildDrawerItem(
                 context,
                 icon: Icons.assignment,
                 title: 'Partes Diarios',
                 route: '/partes-diarios',
-                isSelected: location == '/partes-diarios',
+                isSelected: currentLocation == '/partes-diarios',
               ),
               _buildDrawerItem(
                 context,
                 icon: Icons.warning_amber,
                 title: 'Incidencias',
                 route: '/incidencias',
-                isSelected: location == '/incidencias',
+                isSelected: currentLocation == '/incidencias',
               ),
               const Divider(),
               _buildDrawerItem(
@@ -192,7 +200,7 @@ class MainLayout extends StatelessWidget {
                 icon: Icons.person,
                 title: 'Mi Perfil',
                 route: '/perfil',
-                isSelected: location == '/perfil',
+                isSelected: currentLocation == '/perfil',
               ),
               const Divider(),
 

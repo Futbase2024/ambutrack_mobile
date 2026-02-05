@@ -41,4 +41,10 @@ class AuthRepositoryImpl implements AuthRepository {
   Stream<AuthUserEntity?> get authStateChanges {
     return _dataSource.authStateChanges;
   }
+
+  @override
+  Future<String?> getEmailByDni(String dni) async {
+    debugPrint('📦 [Repository] Buscando email por DNI...');
+    return await _dataSource.getEmailByDni(dni);
+  }
 }

@@ -24,4 +24,9 @@ abstract class AuthDataSource {
   ///
   /// Emite el usuario cuando se autentica o null cuando cierra sesión.
   Stream<AuthUserEntity?> get authStateChanges;
+
+  /// Busca el email de un usuario por su DNI
+  ///
+  /// Retorna el email si encuentra el usuario, null si no existe.
+  Future<String?> getEmailByDni(String dni);
 }

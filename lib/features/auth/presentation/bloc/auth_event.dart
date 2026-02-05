@@ -24,6 +24,20 @@ class AuthSignInRequested extends AuthEvent {
   List<Object?> get props => [email, password];
 }
 
+/// Evento para iniciar sesión con DNI
+class AuthSignInWithDniRequested extends AuthEvent {
+  const AuthSignInWithDniRequested({
+    required this.dni,
+    required this.password,
+  });
+
+  final String dni;
+  final String password;
+
+  @override
+  List<Object?> get props => [dni, password];
+}
+
 /// Evento para cerrar sesión
 class AuthSignOutRequested extends AuthEvent {
   const AuthSignOutRequested();
