@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/datasources/registros_horarios/registros_horarios_datasource.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_sizes.dart';
 import '../bloc/registro_horario_state.dart';
 
 /// Widget que muestra el estado actual del fichaje (Dentro/Fuera)
@@ -19,58 +20,91 @@ class EstadoActualWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final estaAdentro = estadoActual == EstadoFichaje.dentro;
-    final color = estaAdentro ? AppColors.success : AppColors.gray400;
-    final icono = estaAdentro ? Icons.check_circle : Icons.remove_circle;
+    final color = estaAdentro ? AppColors.success : AppColors.gray500;
+    final backgroundColor = estaAdentro
+        ? AppColors.success.withValues(alpha: 0.1)
+        : AppColors.gray100;
+    final icono = estaAdentro ? Icons.check_circle_rounded : Icons.cancel_rounded;
     final texto = estaAdentro ? 'DENTRO' : 'FUERA';
 
-    return Card(
-      elevation: 2,
-      color: Colors.grey[100],
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: estaAdentro
+              ? [Colors.white, AppColors.success.withValues(alpha: 0.05)]
+              : [Colors.white, AppColors.gray50],
+        ),
+        borderRadius: BorderRadius.circular(AppSizes.radiusMedium),
+        boxShadow: [
+          BoxShadow(
+            color: estaAdentro
+                ? AppColors.success.withValues(alpha: 0.08)
+                : AppColors.gray200.withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 2),
+          ),
+        ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            // Título
-            Text(
-              'Estado Actual',
-              style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w500,
-                color: Colors.grey[600],
-              ),
-            ),
-            const SizedBox(height: 12),
-
-            // Icono y Estado
+            // Estado principal en una fila compacta
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                  icono,
-                  color: color,
-                  size: 48,
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: backgroundColor,
+                    borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+                  ),
+                  child: Icon(
+                    icono,
+                    color: color,
+                    size: 32,
+                  ),
                 ),
                 const SizedBox(width: 12),
-                Text(
-                  texto,
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: color,
-                    letterSpacing: 1.2,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Estado Actual',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.gray600,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        texto,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: color,
+                          letterSpacing: 1.0,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
 
             // Información del último fichaje
             if (ultimoRegistro != null) ...[
-              const Divider(),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                height: 1,
+                color: AppColors.gray200,
+              ),
+              const SizedBox(height: 12),
               _buildUltimoFichajeInfo(context),
             ],
           ],
@@ -97,53 +131,86 @@ class EstadoActualWidget extends StatelessWidget {
       duracion = '${horas}h ${minutos}m';
     }
 
-    return Column(
+    return Row(
       children: [
-        Text(
-          'Último fichaje: $tipo',
-          style: TextStyle(
-            fontSize: 13,
-            color: Colors.grey[700],
-            fontWeight: FontWeight.w500,
+        // Último fichaje
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.schedule_rounded,
+                    size: 14,
+                    color: AppColors.gray500,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Último: ',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: AppColors.gray600,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    tipo,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: ultimoRegistro!.tipoFichaje == TipoFichaje.entrada
+                          ? AppColors.success
+                          : AppColors.error,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '$fecha a las $hora',
+                style: TextStyle(
+                  fontSize: 12,
+                  color: AppColors.gray700,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 4),
-        Text(
-          '$fecha a las $hora',
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[600],
-          ),
-        ),
-        if (duracion != null) ...[
-          const SizedBox(height: 8),
+
+        // Duración de la jornada
+        if (duracion != null)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(AppSizes.radiusSmall),
+              border: Border.all(
+                color: AppColors.primary.withValues(alpha: 0.2),
+                width: 1,
+              ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  Icons.access_time,
+                  Icons.timer_rounded,
                   size: 16,
                   color: AppColors.primary,
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
                 Text(
-                  'Jornada: $duracion',
+                  duracion,
                   style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
                     color: AppColors.primary,
                   ),
                 ),
               ],
             ),
           ),
-        ],
       ],
     );
   }

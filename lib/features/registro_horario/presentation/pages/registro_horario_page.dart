@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -32,9 +33,19 @@ class _RegistroHorarioView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
+      backgroundColor: AppColors.gray50,
       appBar: AppBar(
         title: const Text('Registro Horario'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_rounded),
+          onPressed: () {
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go('/');
+            }
+          },
+        ),
       ),
       body: SafeArea(
         child: BlocConsumer<RegistroHorarioBloc, RegistroHorarioState>(
@@ -89,11 +100,12 @@ class _RegistroHorarioView extends StatelessWidget {
         // Estado cargado (normal)
         if (state is RegistroHorarioLoaded) {
           return RefreshIndicator(
+            color: AppColors.primary,
             onRefresh: () async {
               context.read<RegistroHorarioBloc>().add(const RefrescarHistorial());
             },
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               physics: const AlwaysScrollableScrollPhysics(),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,7 +115,7 @@ class _RegistroHorarioView extends StatelessWidget {
                     estadoActual: state.estadoActual,
                     ultimoRegistro: state.ultimoRegistro,
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
 
                   // Botón de Fichaje
                   BotonFichajeWidget(
@@ -130,13 +142,13 @@ class _RegistroHorarioView extends StatelessWidget {
                       }
                     },
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 20),
 
                   // Historial
                   HistorialFichajesWidget(
                     historial: state.historial,
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),

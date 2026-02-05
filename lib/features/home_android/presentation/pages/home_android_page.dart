@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../auth/presentation/bloc/auth_event.dart';
 import '../../../auth/presentation/bloc/auth_state.dart';
 
 /// Página Home de AmbuTrack Mobile
@@ -91,13 +90,7 @@ class HomeAndroidPage extends StatelessWidget {
           emoji: '🚑',
           title: 'Servicios',
           onTap: () {
-            // TODO: Navegar a servicios
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Servicios - Próximamente'),
-                duration: Duration(seconds: 2),
-              ),
-            );
+            context.push('/servicios');
           },
         ),
         _buildFunctionalityCard(
@@ -158,7 +151,7 @@ class HomeAndroidPage extends StatelessWidget {
                 child: Center(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      // El icono ocupará el 70% del espacio disponible (menor para tablets)
+                      // El icono ocupará el 70% del espacio disponible
                       final iconSize = constraints.maxHeight * 0.7;
                       return FittedBox(
                         fit: BoxFit.contain,
