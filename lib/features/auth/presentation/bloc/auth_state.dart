@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../../core/datasources/auth/entities/auth_user_entity.dart';
+import '../../../../core/datasources/personal/entities/personal_entity.dart';
 
 /// Estados del AuthBloc
 sealed class AuthState extends Equatable {
@@ -22,12 +23,16 @@ class AuthLoading extends AuthState {
 
 /// Estado autenticado - Usuario logueado
 class AuthAuthenticated extends AuthState {
-  const AuthAuthenticated(this.user);
+  const AuthAuthenticated({
+    required this.user,
+    this.personal,
+  });
 
   final AuthUserEntity user;
+  final PersonalEntity? personal;
 
   @override
-  List<Object?> get props => [user];
+  List<Object?> get props => [user, personal];
 }
 
 /// Estado no autenticado - Sin sesión

@@ -19,23 +19,25 @@ class LoginPage extends StatefulWidget {
 
 class _LoginPageState extends State<LoginPage> {
   final _formKey = GlobalKey<FormState>();
-  final _emailController = TextEditingController();
+  final _dniController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
 
   @override
   void dispose() {
-    _emailController.dispose();
+    _dniController.dispose();
     _passwordController.dispose();
     super.dispose();
   }
 
   void _onLoginPressed() {
     if (_formKey.currentState?.validate() ?? false) {
-      // Enviar evento de login al AuthBloc
+      final dni = _dniController.text.trim().toUpperCase();
+
+      // Enviar evento de login con DNI
       context.read<AuthBloc>().add(
-            AuthSignInRequested(
-              email: _emailController.text.trim(),
+            AuthSignInWithDniRequested(
+              dni: dni,
               password: _passwordController.text,
             ),
           );
@@ -100,38 +102,53 @@ class _LoginPageState extends State<LoginPage> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
-                              // Email
+                              // DNI
                               TextFormField(
-                                controller: _emailController,
+                                controller: _dniController,
                                 enabled: !isLoading,
-                                keyboardType: TextInputType.emailAddress,
+                                keyboardType: TextInputType.text,
+                                textCapitalization: TextCapitalization.characters,
                                 textInputAction: TextInputAction.next,
+                                maxLength: 9,
                                 decoration: const InputDecoration(
-                                  labelText: 'Email',
-                                  prefixIcon: Icon(Icons.email),
+                                  labelText: 'DNI',
+                                  prefixIcon: Icon(Icons.badge_outlined),
+                                  hintText: '12345678Z',
+                                  counterText: '',
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return 'Por favor ingresa tu email';
+                                    return 'Por favor ingresa tu DNI';
                                   }
-                                  if (!value.contains('@')) {
-                                    return 'Email inválido';
+                                  final dniUpper = value.toUpperCase();
+                                  if (dniUpper.length != 9) {
+                                    return 'El DNI debe tener 8 dígitos y 1 letra';
+                                  }
+                                  if (!RegExp(r'^\d{8}[A-Z]$').hasMatch(dniUpper)) {
+                                    return 'Formato inválido (ej: 12345678Z)';
                                   }
                                   return null;
                                 },
                               ),
                               const SizedBox(height: 16),
 
-                              // Password
+                              // Clave
                               TextFormField(
                                 controller: _passwordController,
                                 enabled: !isLoading,
                                 obscureText: _obscurePassword,
+                                keyboardType: TextInputType.number,
                                 textInputAction: TextInputAction.done,
+                                maxLength: 6,
                                 onFieldSubmitted: (_) => _onLoginPressed(),
+                                style: const TextStyle(
+                                  letterSpacing: 4,
+                                ),
                                 decoration: InputDecoration(
-                                  labelText: 'Contraseña',
+                                  labelText: 'Clave (6 dígitos)',
                                   prefixIcon: const Icon(Icons.lock),
+                                  hintText: '••••••',
+                                  counterText: '',
                                   suffixIcon: IconButton(
                                     icon: Icon(
                                       _obscurePassword
@@ -147,10 +164,13 @@ class _LoginPageState extends State<LoginPage> {
                                 ),
                                 validator: (value) {
                                   if (value == null || value.isEmpty) {
-                                    return 'Por favor ingresa tu contraseña';
+                                    return 'Por favor ingresa tu clave';
                                   }
-                                  if (value.length < 6) {
-                                    return 'La contraseña debe tener al menos 6 caracteres';
+                                  if (value.length != 6) {
+                                    return 'La clave debe tener exactamente 6 dígitos';
+                                  }
+                                  if (!RegExp(r'^\d+$').hasMatch(value)) {
+                                    return 'La clave solo puede contener números';
                                   }
                                   return null;
                                 },

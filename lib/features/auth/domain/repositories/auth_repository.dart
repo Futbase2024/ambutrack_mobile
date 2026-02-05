@@ -18,4 +18,7 @@ abstract class AuthRepository {
 
   /// Stream que emite eventos cuando cambia el estado de autenticación
   Stream<AuthUserEntity?> get authStateChanges;
+
+  /// Busca el email de un usuario por su DNI
+  Future<String?> getEmailByDni(String dni);
 }

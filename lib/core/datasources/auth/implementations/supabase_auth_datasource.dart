@@ -103,4 +103,38 @@ class SupabaseAuthDataSource implements AuthDataSource {
       return model.toEntity();
     });
   }
+
+  @override
+  Future<String?> getEmailByDni(String dni) async {
+    try {
+      final dniUpper = dni.trim().toUpperCase();
+      debugPrint('🔍 [Auth] Buscando email por DNI: $dniUpper');
+
+      final response = await _client
+          .from('usuarios')
+          .select('email, dni')
+          .ilike('dni', dniUpper)
+          .maybeSingle();
+
+      if (response == null) {
+        debugPrint('❌ [Auth] No se encontró usuario con DNI: $dniUpper');
+        return null;
+      }
+
+      debugPrint('🔍 [Auth] Registro encontrado: $response');
+
+      final email = response['email'] as String?;
+
+      if (email == null || email.isEmpty) {
+        debugPrint('❌ [Auth] El usuario no tiene email configurado');
+        return null;
+      }
+
+      debugPrint('✅ [Auth] Email encontrado: $email');
+      return email;
+    } catch (e) {
+      debugPrint('❌ [Auth] Error al buscar email por DNI: $e');
+      return null;
+    }
+  }
 }

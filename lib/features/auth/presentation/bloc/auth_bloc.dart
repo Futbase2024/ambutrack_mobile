@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 
+import '../../../../core/datasources/personal/personal_datasource.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_event.dart';
 import 'auth_state.dart';
@@ -12,12 +13,16 @@ import 'auth_state.dart';
 /// Escucha los cambios de sesión de Supabase y mantiene
 /// sincronizado el estado de autenticación de la app.
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc({required AuthRepository authRepository})
-      : _authRepository = authRepository,
+  AuthBloc({
+    required AuthRepository authRepository,
+    required PersonalDataSource personalDataSource,
+  })  : _authRepository = authRepository,
+        _personalDataSource = personalDataSource,
         super(const AuthInitial()) {
     // Registrar handlers de eventos
     on<AuthCheckRequested>(_onAuthCheckRequested);
     on<AuthSignInRequested>(_onAuthSignInRequested);
+    on<AuthSignInWithDniRequested>(_onAuthSignInWithDniRequested);
     on<AuthSignOutRequested>(_onAuthSignOutRequested);
     on<AuthStateChanged>(_onAuthStateChanged);
 
@@ -30,6 +35,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   final AuthRepository _authRepository;
+  final PersonalDataSource _personalDataSource;
   StreamSubscription? _authStateSubscription;
 
   /// Handler para verificar sesión existente al iniciar
@@ -44,7 +50,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       if (user != null) {
         debugPrint('✅ [AuthBloc] Sesión encontrada: ${user.email}');
-        emit(AuthAuthenticated(user));
+
+        // Cargar datos de personal
+        final personal = await _personalDataSource.getByUsuarioId(user.id);
+
+        if (personal != null) {
+          debugPrint('✅ [AuthBloc] Datos de personal cargados: ${personal.nombreCompleto}');
+        } else {
+          debugPrint('⚠️ [AuthBloc] No se encontraron datos de personal para usuario_id: ${user.id}');
+        }
+
+        emit(AuthAuthenticated(user: user, personal: personal));
       } else {
         debugPrint('ℹ️ [AuthBloc] No hay sesión activa');
         emit(const AuthUnauthenticated());
@@ -70,11 +86,67 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
 
       debugPrint('✅ [AuthBloc] Login exitoso: ${user.email}');
-      emit(AuthAuthenticated(user));
+
+      // Cargar datos de personal
+      final personal = await _personalDataSource.getByUsuarioId(user.id);
+
+      if (personal != null) {
+        debugPrint('✅ [AuthBloc] Datos de personal cargados: ${personal.nombreCompleto}');
+      } else {
+        debugPrint('⚠️ [AuthBloc] No se encontraron datos de personal para usuario_id: ${user.id}');
+      }
+
+      emit(AuthAuthenticated(user: user, personal: personal));
     } catch (e) {
       debugPrint('❌ [AuthBloc] Error en login: $e');
       emit(AuthError(e.toString()));
       // Volver a unauthenticated después del error
+      emit(const AuthUnauthenticated());
+    }
+  }
+
+  /// Handler para login con DNI
+  Future<void> _onAuthSignInWithDniRequested(
+    AuthSignInWithDniRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    try {
+      debugPrint('🔐 [AuthBloc] Iniciando login con DNI: ${event.dni}');
+      emit(const AuthLoading());
+
+      // Buscar el email real del usuario por su DNI
+      final email = await _authRepository.getEmailByDni(event.dni);
+
+      if (email == null) {
+        debugPrint('❌ [AuthBloc] DNI no encontrado: ${event.dni}');
+        emit(const AuthError('DNI no encontrado en el sistema'));
+        emit(const AuthUnauthenticated());
+        return;
+      }
+
+      debugPrint('✅ [AuthBloc] Email encontrado para DNI: $email');
+
+      // Autenticar con el email encontrado
+      final user = await _authRepository.signInWithEmailAndPassword(
+        email: email,
+        password: event.password,
+      );
+
+      debugPrint('✅ [AuthBloc] Login exitoso: ${user.email}');
+
+      // Cargar datos de personal
+      final personal = await _personalDataSource.getByUsuarioId(user.id);
+
+      if (personal != null) {
+        debugPrint('✅ [AuthBloc] Datos de personal cargados: ${personal.nombreCompleto}');
+      } else {
+        debugPrint('⚠️ [AuthBloc] No se encontraron datos de personal para usuario_id: ${user.id}');
+      }
+
+      emit(AuthAuthenticated(user: user, personal: personal));
+    } catch (e) {
+      debugPrint('❌ [AuthBloc] Error en login con DNI: $e');
+      emit(AuthError(e.toString()));
       emit(const AuthUnauthenticated());
     }
   }
@@ -106,7 +178,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     if (event.user != null) {
       debugPrint('🔄 [AuthBloc] Estado cambiado: Autenticado');
-      emit(AuthAuthenticated(event.user!));
+
+      // Cargar datos de personal
+      final personal = await _personalDataSource.getByUsuarioId(event.user!.id);
+
+      if (personal != null) {
+        debugPrint('✅ [AuthBloc] Datos de personal cargados: ${personal.nombreCompleto}');
+      } else {
+        debugPrint('⚠️ [AuthBloc] No se encontraron datos de personal para usuario_id: ${event.user!.id}');
+      }
+
+      emit(AuthAuthenticated(user: event.user!, personal: personal));
     } else {
       debugPrint('🔄 [AuthBloc] Estado cambiado: No autenticado');
       emit(const AuthUnauthenticated());
